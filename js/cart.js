@@ -5,9 +5,9 @@ const PRODUCTS = {
   bottle: { name: "One bottle", unit: 400 }
 };
 const REDEEMS = [
-  { kind: "ship", points: 1000, label: "Free delivery", amount: DELIVERY_FEE },
+  { kind: "ship", points: 2000, label: "Free delivery", amount: DELIVERY_FEE },
   { kind: "off", points: 2000, label: "10% off", percent: 10 },
-  { kind: "off", points: 4000, label: "20% off", percent: 20 }
+  { kind: "off", points: 3600, label: "20% off", percent: 20 }
 ];
 
 function loadCart() {
