@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order | Joyntus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="icon" href="img/logo.png">
+</head>
+<body>
+  <div class="page">
+    <aside class="mark">
+      <a href="index.html"><img src="img/logo.png" alt=""><span>Joyntus</span></a>
+    </aside>
+    <main class="copy">
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="about.html">About us</a>
+        <a href="product.html">Product</a>
+        <a href="membership.html">Membership</a>
+        <a href="join.html">Join us</a>
+      </nav>
+      <div class="hero story">
+        <h1>Order</h1>
+        <p class="member-lead">One bottle of Orenji, 60 tablets, is HK$400. Choose a price, then place the order. For adults 18 and over.</p>
+        <form id="order">
+          <fieldset class="plans">
+            <legend class="kicker">Price</legend>
+            <label class="plan">
+              <input type="radio" name="plan" value="once" checked>
+              <span>
+                <strong>One bottle</strong>
+                <small>Shelf price. No membership.</small>
+              </span>
+              <em>HK$400</em>
+            </label>
+            <label class="plan">
+              <input type="radio" name="plan" value="member">
+              <span>
+                <strong>Join membership</strong>
+                <small>15% off this bottle. This order makes you a member.</small>
+              </span>
+              <em>HK$340</em>
+            </label>
+            <label class="plan">
+              <input type="radio" name="plan" value="longer">
+              <span>
+                <strong>Member, longer plan</strong>
+                <small>Same member price, and delivery is free. Every 3 months, or once a year.</small>
+              </span>
+              <em>HK$340</em>
+            </label>
+          </fieldset>
+          <fieldset class="cadence" id="cadence" hidden>
+            <legend class="kicker">Delivery</legend>
+            <label>
+              <input type="radio" name="every" value="3 months" checked>
+              <span><strong>Every 3 months</strong></span>
+            </label>
+            <label>
+              <input type="radio" name="every" value="once a year">
+              <span><strong>Once a year</strong></span>
+            </label>
+          </fieldset>
+          <div class="bill" aria-live="polite">
+            <p><span id="line-name">One bottle</span><span id="line-price">HK$400</span></p>
+            <p class="save" id="line-save" hidden><span id="save-name">Membership, 15%</span><span id="save-amt">− HK$60</span></p>
+            <p id="line-ship" hidden><span>Delivery</span><span id="ship-amt">Free</span></p>
+            <p class="total"><strong>To pay</strong><strong id="total">HK$400</strong></p>
+          </div>
+          <div class="order-fields">
+            <label><span>Name</span><input type="text" name="name" required autocomplete="name"></label>
+            <label><span>Phone or email</span><input type="text" name="contact" required autocomplete="email"></label>
+          </div>
+          <label class="age"><input type="checkbox" name="age" required> I am 18 or over.</label>
+          <button class="buy" type="submit">Place order</button>
+          <p class="order-note">Orenji is a food supplement, not a medicine. We confirm the order and payment with you from Hong Kong.</p>
+        </form>
+        <div class="thanks" id="thanks" hidden>
+          <h2>Thank you.</h2>
+          <p id="thanks-copy"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+  <footer class="contact">
+    <div class="contact-inner">
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="about.html">About us</a>
+        <a href="product.html">Product</a>
+        <a href="membership.html">Membership</a>
+        <a href="join.html">Join us</a>
+      </nav>
+      <p class="foot-note">Joyntus is based in Hong Kong. We make nutritional support for adults who want to keep moving.</p>
+      <p class="foot-meta">Phone: &nbsp; Email: &nbsp; WhatsApp:</p>
+      <p class="foot-meta">Instagram: &nbsp; Facebook:</p>
+      <p class="foot-copy">© 2026 Joyntus</p>
+    </div>
+  </footer>
+  <script>
+    const form = document.querySelector("#order");
+    const cadence = document.querySelector("#cadence");
+    const plans = {
+      once: { name: "One bottle", price: 400, save: 0, ship: false },
+      member: { name: "Join membership", price: 340, save: 60, ship: false },
+      longer: { name: "Member, longer plan", price: 340, save: 60, ship: true }
+    };
+    const money = n => "HK$" + n;
+    function selected() {
+      return plans[form.plan.value];
+    }
+    function render() {
+      const plan = selected();
+      cadence.hidden = !plan.ship;
+      document.querySelector("#line-name").textContent = plan.name;
+      document.querySelector("#line-price").textContent = money(400);
+      const save = document.querySelector("#line-save");
+      save.hidden = plan.save === 0;
+      document.querySelector("#save-name").textContent = "Membership, 15%";
+      document.querySelector("#save-amt").textContent = "− HK$" + plan.save;
+      const ship = document.querySelector("#line-ship");
+      ship.hidden = !plan.ship;
+      if (plan.ship) {
+        const every = form.every.value;
+        document.querySelector("#ship-amt").textContent = "Free, " + every;
+      }
+      document.querySelector("#total").textContent = money(plan.price);
+    }
+    form.addEventListener("change", render);
+    form.addEventListener("submit", event => {
+      event.preventDefault();
+      const plan = selected();
+      const every = plan.ship ? ", delivery " + form.every.value : "";
+      document.querySelector("#thanks-copy").textContent =
+        form.name.value.trim() + ", we have your order for " + plan.name.toLowerCase() +
+        every + ". To pay: " + money(plan.price) + ". We will confirm from Hong Kong.";
+      form.hidden = true;
+      document.querySelector("#thanks").hidden = false;
+    });
+    render();
+  </script>
+</body>
+</html>

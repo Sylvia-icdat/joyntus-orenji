@@ -344,6 +344,77 @@ h1 {
 }
 .foot-meta, .foot-copy { margin: 0 0 8px; font-size: 14px; letter-spacing: 0.03em; }
 .foot-copy { margin-top: 14px; color: rgba(246, 241, 230, 0.55); }
+.plans, .cadence { border: 0; margin: 0 0 16px; padding: 0; max-width: 640px; }
+.plans legend, .cadence legend { margin-bottom: 12px; }
+.plan, .cadence label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 12px 16px;
+  align-items: center;
+  margin: 0 0 10px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  background: #f6f1e6;
+  color: #14263a;
+  cursor: pointer;
+}
+.plan:has(input:checked), .cadence label:has(input:checked) { background: #efc07a; }
+.plan input, .cadence input { accent-color: #14263a; width: 18px; height: 18px; }
+.plan strong, .cadence strong {
+  display: block;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+}
+.plan small, .cadence small { display: block; margin-top: 4px; color: #3d342c; line-height: 1.45; }
+.plan em {
+  font-style: normal;
+  font-family: var(--display);
+  font-weight: 600;
+  font-size: 22px;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+}
+.bill { max-width: 640px; margin: 4px 0 22px; }
+.story .bill p {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: none;
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+.story .bill p[hidden],
+.cadence[hidden],
+#order[hidden],
+.thanks[hidden] { display: none; }
+.bill .save { color: var(--gold); }
+.bill .total { margin-top: 8px; font-size: 20px; color: var(--cream); }
+.order-fields { display: grid; gap: 10px; max-width: 28rem; }
+.order-fields span { font-size: 14px; color: rgba(246, 241, 230, 0.72); }
+.order-fields input[type="text"],
+.order-fields input[type="email"] {
+  width: 100%;
+  margin-top: 4px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(246, 241, 230, 0.28);
+  background: rgba(246, 241, 230, 0.06);
+  color: var(--cream);
+  font: inherit;
+}
+.age {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  max-width: 34rem;
+  margin: 14px 0;
+  color: rgba(246, 241, 230, 0.82);
+  font-size: 15px;
+}
+.order-note { max-width: 34rem; margin: 12px 0 0; font-size: 14px; color: rgba(246, 241, 230, 0.62); }
+.thanks h2 { margin-top: 8px; }
 @media (max-width: 800px) {
   .page { grid-template-columns: 1fr; }
   .mark { position: static; height: auto; min-height: 260px; padding: 36px 24px; }
