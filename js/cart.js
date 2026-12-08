@@ -6,8 +6,8 @@ const PRODUCTS = {
 };
 const REDEEMS = [
   { kind: "ship", points: 1000, label: "Free delivery", amount: DELIVERY_FEE },
-  { kind: "off", points: 2000, label: "HK$30 off", amount: 30 },
-  { kind: "off", points: 4000, label: "HK$60 off", amount: 60 }
+  { kind: "off", points: 2000, label: "10% off", percent: 10 },
+  { kind: "off", points: 4000, label: "20% off", percent: 20 }
 ];
 
 function loadCart() {
@@ -84,7 +84,9 @@ function cartTotals(cart, wallet) {
   const coupon = selectedCoupon(cart, wallet);
   const first = wallet.orders === 0;
   const delivery = first || (coupon && coupon.kind === "ship") ? 0 : DELIVERY_FEE;
-  const discount = coupon && coupon.kind === "off" ? coupon.amount : 0;
+  const discount = coupon && coupon.kind === "off"
+    ? (coupon.percent ? Math.round(subtotal * coupon.percent / 100) : coupon.amount || 0)
+    : 0;
   const pay = Math.max(0, subtotal - discount + delivery);
   const rate = first ? 2 : 1;
   return { subtotal, delivery, discount, pay, points: subtotal * rate, first, coupon };
@@ -99,7 +101,8 @@ function redeemCoupon(index) {
     id: "c" + Date.now(),
     kind: offer.kind,
     label: offer.label,
-    amount: offer.amount
+    amount: offer.amount || 0,
+    percent: offer.percent || 0
   });
   saveWallet(wallet);
   return true;
