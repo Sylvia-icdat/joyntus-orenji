@@ -411,7 +411,8 @@ h1 {
 .order-fields { display: grid; gap: 10px; max-width: 28rem; }
 .order-fields span { font-size: 14px; color: rgba(246, 241, 230, 0.72); }
 .order-fields input[type="text"],
-.order-fields input[type="email"] {
+.order-fields input[type="email"],
+.order-fields input[type="password"] {
   width: 100%;
   margin-top: 4px;
   padding: 12px 14px;
@@ -432,6 +433,14 @@ h1 {
 }
 .order-note { max-width: 34rem; margin: 12px 0 0; font-size: 14px; color: rgba(246, 241, 230, 0.62); }
 .thanks h2 { margin-top: 8px; }
+.shop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 640px;
+  margin: 28px 0 12px;
+}
+.shop-head .kicker { margin: 0; }
 .shop-list { display: grid; gap: 12px; max-width: 640px; margin-bottom: 22px; }
 .product {
   display: grid;
@@ -475,6 +484,20 @@ h1 {
 .order-msg { margin: 8px 0 0; color: var(--gold); }
 .details-link, .ask-line a { color: var(--gold); }
 .ask-line { margin: 22px 0 0; }
+.auth-switch { display: flex; gap: 10px; margin: 18px 0; }
+.auth-switch button {
+  padding: 10px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--navy);
+  font-family: var(--display);
+  font-weight: 600;
+  cursor: pointer;
+}
+.redeem { display: flex; flex-wrap: wrap; gap: 10px; max-width: 640px; }
+.redeem .buy, .buy:disabled { margin: 0; }
+.buy:disabled { opacity: 0.4; cursor: default; }
 .cart-row {
   display: grid;
   grid-template-columns: 1fr auto auto;
@@ -488,7 +511,7 @@ h1 {
 .cart-row .qty input { color: var(--cream); }
 .cart-row strong { font-family: var(--display); font-weight: 600; font-size: 22px; }
 .cart-row small { display: block; margin-top: 4px; color: rgba(246, 241, 230, 0.72); font-size: 14px; }
-#code-box[hidden], #join-box[hidden], #order-msg[hidden], #cart-empty[hidden], #cart-full[hidden], #save-row[hidden] { display: none; }
+#code-box[hidden], #join-box[hidden], #order-msg[hidden], #cart-empty[hidden], #cart-full[hidden], #save-row[hidden], .order-fields[hidden] { display: none; }
 @media (max-width: 800px) {
   .page { grid-template-columns: 1fr; }
   .mark { position: static; height: auto; min-height: 260px; padding: 36px 24px; }

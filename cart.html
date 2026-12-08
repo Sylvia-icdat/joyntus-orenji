@@ -28,16 +28,26 @@
         <h1>Cart</h1>
         <div id="cart-empty" hidden>
           <p class="member-lead">Your cart is empty.</p>
-          <a class="buy" href="order.html">Order</a>
+          <a class="buy" href="product.html">Product</a>
         </div>
         <div id="cart-full">
           <div id="cart-rows"></div>
           <div class="bill" aria-live="polite">
             <p><span>Subtotal</span><span id="subtotal">HK$0</span></p>
-            <p class="save" id="save-row" hidden><span id="save-name">Member discount, 15%</span><span id="save-amt">− HK$0</span></p>
+            <p><span>Delivery</span><span id="delivery">HK$0</span></p>
+            <p class="save" id="save-row" hidden><span id="save-name">Coupon</span><span id="save-amt">− HK$0</span></p>
+            <p><span id="points-earn">Points on this order</span><span id="points-amt">0</span></p>
             <p class="total"><strong>To pay</strong><strong id="total">HK$0</strong></p>
           </div>
-          <p class="order-note" id="member-line"></p>
+          <fieldset class="plans" id="coupon-box">
+            <legend class="kicker">Coupon</legend>
+            <div id="coupon-list"></div>
+          </fieldset>
+          <fieldset class="plans">
+            <legend class="kicker">Redeem points</legend>
+            <p class="order-note" id="points-line"></p>
+            <div class="redeem" id="redeem-list"></div>
+          </fieldset>
           <form id="checkout">
             <div class="order-fields">
               <label><span>Name</span><input type="text" name="name" required autocomplete="name"></label>
@@ -78,6 +88,7 @@
 
     function render() {
       const cart = loadCart();
+      const wallet = loadWallet();
       rows.innerHTML = "";
       const hasItems = cart.items.length > 0;
       empty.hidden = hasItems;
@@ -97,8 +108,7 @@
         const input = row.querySelector("input");
         row.querySelectorAll("button").forEach(button => {
           button.addEventListener("click", () => {
-            const next = Number(input.value) + Number(button.dataset.step);
-            setCartQty(item.id, next);
+            setCartQty(item.id, Number(input.value) + Number(button.dataset.step));
             render();
           });
         });
@@ -108,27 +118,56 @@
         });
         rows.appendChild(row);
       });
-      const totals = cartTotals(cart);
+      const totals = cartTotals(cart, wallet);
       document.querySelector("#subtotal").textContent = money(totals.subtotal);
+      document.querySelector("#delivery").textContent = totals.delivery === 0 ? "Free" : money(totals.delivery);
       const saveRow = document.querySelector("#save-row");
-      saveRow.hidden = totals.saved === 0;
-      document.querySelector("#save-amt").textContent = "− " + money(totals.saved);
-      document.querySelector("#save-name").textContent = cart.membership === "new" ? "New-member discount, 15%" : "Member discount, 15%";
+      saveRow.hidden = totals.discount === 0;
+      document.querySelector("#save-name").textContent = totals.coupon ? totals.coupon.label : "Coupon";
+      document.querySelector("#save-amt").textContent = "− " + money(totals.discount);
+      document.querySelector("#points-earn").textContent = totals.first ? "Points on this order, double" : "Points on this order";
+      document.querySelector("#points-amt").textContent = String(totals.points);
       document.querySelector("#total").textContent = money(totals.pay);
-      const memberLine = document.querySelector("#member-line");
-      if (cart.membership === "code") memberLine.textContent = "Membership code: " + cart.code;
-      else if (cart.membership === "new") memberLine.textContent = "New member";
-      else memberLine.textContent = "";
+      document.querySelector("#points-line").textContent = "Points: " + wallet.points;
+      const list = document.querySelector("#coupon-list");
+      list.innerHTML = "";
+      const none = document.createElement("label");
+      none.className = "plan";
+      none.innerHTML = "<input type='radio' name='coupon' value=''><span><strong>No coupon</strong></span>";
+      none.querySelector("input").checked = !cart.couponId;
+      none.querySelector("input").addEventListener("change", () => { chooseCoupon(""); render(); });
+      list.appendChild(none);
+      wallet.coupons.forEach(coupon => {
+        const label = document.createElement("label");
+        label.className = "plan";
+        label.innerHTML = "<input type='radio' name='coupon' value='" + coupon.id + "'><span><strong>" + coupon.label + "</strong></span>";
+        const input = label.querySelector("input");
+        input.checked = cart.couponId === coupon.id;
+        input.addEventListener("change", () => { chooseCoupon(coupon.id); render(); });
+        list.appendChild(label);
+      });
+      const redeem = document.querySelector("#redeem-list");
+      redeem.innerHTML = "";
+      REDEEMS.forEach((offer, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "buy";
+        button.textContent = offer.points + " points · " + offer.label;
+        button.disabled = wallet.points < offer.points;
+        button.addEventListener("click", () => { redeemCoupon(index); render(); });
+        redeem.appendChild(button);
+      });
     }
 
     checkout.addEventListener("submit", event => {
       event.preventDefault();
       const cart = loadCart();
-      const totals = cartTotals(cart);
+      const wallet = loadWallet();
+      const totals = cartTotals(cart, wallet);
       const names = cart.items.map(item => PRODUCTS[item.id].name + " × " + item.qty).join(", ");
       document.querySelector("#thanks-copy").textContent =
-        checkout.name.value.trim() + ", we have your order: " + names + ". To pay: " + money(totals.pay) + ". We will confirm from Hong Kong.";
-      saveCart({ items: [], membership: "none", code: "" });
+        checkout.name.value.trim() + ", we have your order: " + names + ". To pay: " + money(totals.pay) + ". Points added: " + totals.points + ".";
+      completeOrder();
       full.hidden = true;
       empty.hidden = true;
       document.querySelector("#thanks").hidden = false;

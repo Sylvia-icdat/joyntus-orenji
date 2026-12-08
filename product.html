@@ -22,7 +22,6 @@
         <a href="product.html" aria-current="page">Product</a>
         <a href="membership.html">Membership</a>
         <a href="join.html">Join us</a>
-        <a href="cart.html" id="cart-link">Cart</a>
       </nav>
       <div class="hero story">
         <h1>Product</h1>
@@ -31,7 +30,7 @@
             <img src="img/orenji.png" alt="Bottle of Orenji tablets">
             <div>
               <strong>Orenji</strong>
-              <span>One tablet a day, for adults 18 and over.</span>
+              <span>Benefit: everyday joint comfort. One tablet a day, adults 18 and over.</span>
             </div>
           </a>
           <article class="product-card soon">
@@ -42,6 +41,37 @@
             </div>
           </article>
         </div>
+        <div class="shop-head">
+          <p class="kicker">Order</p>
+          <a class="buy" href="cart.html" id="cart-link">Cart</a>
+        </div>
+        <div class="shop-list">
+          <article class="product">
+            <div>
+              <strong>One bottle</strong>
+              <small>HK$400</small>
+            </div>
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label="Fewer bottles">−</button>
+              <input type="number" min="1" value="1" aria-label="Bottle quantity">
+              <button type="button" data-step="1" aria-label="More bottles">+</button>
+            </div>
+            <button class="buy" type="button" data-add="bottle">Add to cart</button>
+          </article>
+          <article class="product">
+            <div>
+              <strong>Family pack</strong>
+              <small>2 bottles · HK$800</small>
+            </div>
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label="Fewer family packs">−</button>
+              <input type="number" min="1" value="1" aria-label="Family pack quantity">
+              <button type="button" data-step="1" aria-label="More family packs">+</button>
+            </div>
+            <button class="buy" type="button" data-add="family">Add to cart</button>
+          </article>
+        </div>
+        <p class="ask-line">Questions? WhatsApp: <a href="https://wa.me/12345678">12345678</a></p>
       </div>
     </main>
   </div>
@@ -61,5 +91,21 @@
     </div>
   </footer>
 <script src="js/cart.js"></script>
+<script>
+  document.querySelectorAll(".qty").forEach(box => {
+    const input = box.querySelector("input");
+    box.addEventListener("click", event => {
+      if (!event.target.dataset.step) return;
+      input.value = Math.max(1, Number(input.value || 1) + Number(event.target.dataset.step));
+    });
+  });
+  document.querySelectorAll("[data-add]").forEach(button => {
+    button.addEventListener("click", () => {
+      const qty = Math.max(1, Number(button.closest(".product").querySelector("input").value || 1));
+      addToCart(button.dataset.add, qty);
+      location.href = "cart.html";
+    });
+  });
+</script>
 </body>
 </html>
