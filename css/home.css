@@ -18,7 +18,7 @@ a { color: inherit; }
 .page {
   min-height: 100vh;
   display: grid;
-  grid-template-columns: minmax(180px, 0.58fr) 1.42fr;
+  grid-template-columns: minmax(280px, 0.86fr) 1.14fr;
 }
 .mark {
   display: grid;
@@ -26,9 +26,9 @@ a { color: inherit; }
   position: sticky;
   top: 0;
   height: 100vh;
-  padding: 36px 20px;
+  padding: 48px 32px;
   background:
-    radial-gradient(circle at 50% 46%, rgba(239, 192, 122, 0.55), transparent 42%),
+    radial-gradient(circle at 50% 48%, rgba(239, 192, 122, 0.55), transparent 46%),
     var(--paper);
 }
 .mark a {
@@ -38,7 +38,7 @@ a { color: inherit; }
   text-decoration: none;
   color: var(--navy);
 }
-.mark img { width: min(168px, 70%); height: auto; }
+.mark img { width: min(300px, 78%); height: auto; }
 .mark span {
   font-family: var(--display);
   font-weight: 600;
@@ -181,6 +181,23 @@ a { color: inherit; }
   align-items: center;
 }
 .shot img { width: min(100%, 210px); height: auto; justify-self: center; border-radius: 0; }
+.facts { margin: 4px 0 18px; }
+.facts div {
+  display: grid;
+  grid-template-columns: 7.2rem 1fr;
+  gap: 12px;
+  padding: 9px 0;
+  border-top: 1px solid rgba(246, 241, 230, 0.16);
+}
+.facts div:last-child { border-bottom: 1px solid rgba(246, 241, 230, 0.16); }
+.facts dt, .facts dd { margin: 0; }
+.facts dt {
+  color: var(--gold);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.facts dd { color: var(--cream); }
 .buy {
   display: inline-flex;
   margin-top: 8px;
@@ -418,7 +435,7 @@ h1 {
 @media (max-width: 800px) {
   .page { grid-template-columns: 1fr; }
   .mark { position: static; height: auto; min-height: 260px; padding: 36px 24px; }
-  .mark img { width: min(150px, 46%); }
+  .mark img { width: min(210px, 64%); }
   .mark span { font-size: 28px; }
   .copy { min-height: auto; padding: 28px 24px 56px; }
   .slogan { font-size: clamp(15px, 4.5vw, 22px); }
