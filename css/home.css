@@ -511,7 +511,7 @@ h1 {
 .cart-row .qty input { color: var(--cream); }
 .cart-row strong { font-family: var(--display); font-weight: 600; font-size: 22px; }
 .cart-row small { display: block; margin-top: 4px; color: rgba(246, 241, 230, 0.72); font-size: 14px; }
-#code-box[hidden], #join-box[hidden], #order-msg[hidden], #cart-empty[hidden], #cart-full[hidden], #cart-panel[hidden], #save-row[hidden], .order-fields[hidden] { display: none; }
+#code-box[hidden], #join-box[hidden], #order-msg[hidden], #cart-empty[hidden], #cart-full[hidden], #cart-panel[hidden], #order-body[hidden], #save-row[hidden], .order-fields[hidden] { display: none; }
 .cart-block { margin-top: 36px; }
 @media (max-width: 800px) {
   .page { grid-template-columns: 1fr; }

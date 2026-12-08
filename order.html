@@ -26,6 +26,7 @@
       <div class="hero story">
         <h1>Order</h1>
         <p class="member-lead">Adults 18 and over. One bottle, HK$400.</p>
+        <div id="order-body">
         <div class="shop-list">
           <article class="product">
             <div>
@@ -34,15 +35,11 @@
             </div>
             <div class="qty">
               <button type="button" data-step="-1" aria-label="Fewer bottles">−</button>
-              <input type="number" min="1" value="1" aria-label="Bottle quantity">
+              <input id="bottle-qty" type="number" min="1" value="1" aria-label="Bottle quantity">
               <button type="button" data-step="1" aria-label="More bottles">+</button>
             </div>
-            <button class="buy" type="button" data-add="bottle">Add to cart</button>
           </article>
         </div>
-        <section class="cart-block" id="cart-panel" hidden>
-          <p class="kicker">Cart</p>
-          <div id="cart-rows"></div>
           <div class="bill" aria-live="polite">
             <p><span>Subtotal</span><span id="subtotal">HK$0</span></p>
             <p><span>Delivery</span><span id="delivery">HK$0</span></p>
@@ -67,7 +64,7 @@
             <label class="age"><input type="checkbox" name="age" required> I am 18 or over.</label>
             <button class="buy" type="submit">Checkout</button>
           </form>
-        </section>
+        </div>
         <div class="thanks" id="thanks" hidden>
           <h2>Thank you.</h2>
           <p id="thanks-copy"></p>
@@ -93,57 +90,29 @@
   </footer>
   <script src="js/cart.js"></script>
   <script>
-    const shop = document.querySelector("article.product");
-    const shopQty = shop.querySelector("input");
-    const panel = document.querySelector("#cart-panel");
-    const rows = document.querySelector("#cart-rows");
+    const qtyInput = document.querySelector("#bottle-qty");
+    const orderBody = document.querySelector("#order-body");
     const checkout = document.querySelector("#checkout");
     const thanks = document.querySelector("#thanks");
 
-    shop.querySelector(".qty").addEventListener("click", event => {
-      if (!event.target.dataset.step) return;
-      shopQty.value = Math.max(1, Number(shopQty.value || 1) + Number(event.target.dataset.step));
-    });
-
-    shop.querySelector("[data-add]").addEventListener("click", () => {
-      addToCart("bottle", Math.max(1, Number(shopQty.value || 1)));
-      thanks.hidden = true;
+    function remember(qty) {
+      qty = Math.max(1, qty);
+      qtyInput.value = String(qty);
+      const cart = loadCart();
+      cart.items = [{ id: "bottle", qty }];
+      saveCart(cart);
       render();
-      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    document.querySelector("article.product .qty").addEventListener("click", event => {
+      if (!event.target.dataset.step) return;
+      remember(Number(qtyInput.value || 1) + Number(event.target.dataset.step));
     });
+    qtyInput.addEventListener("change", () => remember(Number(qtyInput.value || 1)));
 
     function render() {
       const cart = loadCart();
       const wallet = loadWallet();
-      rows.innerHTML = "";
-      const hasItems = cart.items.length > 0;
-      panel.hidden = !hasItems;
-      if (!hasItems) return;
-      cart.items.forEach(item => {
-        const product = PRODUCTS[item.id];
-        const row = document.createElement("div");
-        row.className = "cart-row";
-        row.innerHTML =
-          "<div><strong>" + product.name + "</strong><small> " + money(product.unit) + "</small></div>" +
-          "<div class='qty'>" +
-            "<button type='button' data-step='-1' aria-label='Fewer'>−</button>" +
-            "<input type='number' min='1' value='" + item.qty + "' aria-label='Quantity'>" +
-            "<button type='button' data-step='1' aria-label='More'>+</button>" +
-          "</div>" +
-          "<strong>" + money(product.unit * item.qty) + "</strong>";
-        const input = row.querySelector("input");
-        row.querySelectorAll("button").forEach(button => {
-          button.addEventListener("click", () => {
-            setCartQty(item.id, Number(input.value) + Number(button.dataset.step));
-            render();
-          });
-        });
-        input.addEventListener("change", () => {
-          setCartQty(item.id, Math.max(1, Number(input.value || 1)));
-          render();
-        });
-        rows.appendChild(row);
-      });
       const totals = cartTotals(cart, wallet);
       document.querySelector("#subtotal").textContent = money(totals.subtotal);
       document.querySelector("#delivery").textContent = totals.delivery === 0 ? "Free" : money(totals.delivery);
@@ -194,11 +163,12 @@
       document.querySelector("#thanks-copy").textContent =
         checkout.name.value.trim() + ", we have your order: " + names + ". To pay: " + money(totals.pay) + ". Points added: " + totals.points + ".";
       completeOrder();
-      panel.hidden = true;
+      orderBody.hidden = true;
       thanks.hidden = false;
     });
 
-    render();
+    const saved = loadCart().items.find(item => item.id === "bottle");
+    remember(saved ? saved.qty : 1);
   </script>
 </body>
 </html>
