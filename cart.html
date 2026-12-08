@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart | Joyntus</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="icon" href="img/logo.png">
+</head>
+<body>
+  <div class="page">
+    <aside class="mark">
+      <a href="index.html"><img src="img/logo.png" alt=""><span>Joyntus</span></a>
+    </aside>
+    <main class="copy">
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="about.html">About us</a>
+        <a href="product.html">Product</a>
+        <a href="membership.html">Membership</a>
+        <a href="join.html">Join us</a>
+        <a href="cart.html" id="cart-link" aria-current="page">Cart</a>
+      </nav>
+      <div class="hero story">
+        <h1>Cart</h1>
+        <div id="cart-empty" hidden>
+          <p class="member-lead">Your cart is empty.</p>
+          <a class="buy" href="order.html">Order</a>
+        </div>
+        <div id="cart-full">
+          <div id="cart-rows"></div>
+          <div class="bill" aria-live="polite">
+            <p><span>Subtotal</span><span id="subtotal">HK$0</span></p>
+            <p class="save" id="save-row" hidden><span id="save-name">Member discount, 15%</span><span id="save-amt">− HK$0</span></p>
+            <p class="total"><strong>To pay</strong><strong id="total">HK$0</strong></p>
+          </div>
+          <p class="order-note" id="member-line"></p>
+          <form id="checkout">
+            <div class="order-fields">
+              <label><span>Name</span><input type="text" name="name" required autocomplete="name"></label>
+              <label><span>Phone or email</span><input type="text" name="contact" required></label>
+            </div>
+            <label class="age"><input type="checkbox" name="age" required> I am 18 or over.</label>
+            <button class="buy" type="submit">Checkout</button>
+          </form>
+        </div>
+        <div class="thanks" id="thanks" hidden>
+          <h2>Thank you.</h2>
+          <p id="thanks-copy"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+  <footer class="contact">
+    <div class="contact-inner">
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="about.html">About us</a>
+        <a href="product.html">Product</a>
+        <a href="membership.html">Membership</a>
+        <a href="join.html">Join us</a>
+      </nav>
+      <p class="foot-note">Joyntus is based in Hong Kong. We make nutritional support for adults who want to keep moving.</p>
+      <p class="foot-meta">Phone: &nbsp; Email: &nbsp; WhatsApp:</p>
+      <p class="foot-meta">Instagram: &nbsp; Facebook:</p>
+      <p class="foot-copy">© 2026 Joyntus</p>
+    </div>
+  </footer>
+  <script src="js/cart.js"></script>
+  <script>
+    const rows = document.querySelector("#cart-rows");
+    const empty = document.querySelector("#cart-empty");
+    const full = document.querySelector("#cart-full");
+    const checkout = document.querySelector("#checkout");
+
+    function render() {
+      const cart = loadCart();
+      rows.innerHTML = "";
+      const hasItems = cart.items.length > 0;
+      empty.hidden = hasItems;
+      full.hidden = !hasItems;
+      cart.items.forEach(item => {
+        const product = PRODUCTS[item.id];
+        const row = document.createElement("div");
+        row.className = "cart-row";
+        row.innerHTML =
+          "<div><strong>" + product.name + "</strong><small> " + money(product.unit) + "</small></div>" +
+          "<div class='qty'>" +
+            "<button type='button' data-step='-1' aria-label='Fewer'>−</button>" +
+            "<input type='number' min='1' value='" + item.qty + "' aria-label='Quantity'>" +
+            "<button type='button' data-step='1' aria-label='More'>+</button>" +
+          "</div>" +
+          "<strong>" + money(product.unit * item.qty) + "</strong>";
+        const input = row.querySelector("input");
+        row.querySelectorAll("button").forEach(button => {
+          button.addEventListener("click", () => {
+            const next = Number(input.value) + Number(button.dataset.step);
+            setCartQty(item.id, next);
+            render();
+          });
+        });
+        input.addEventListener("change", () => {
+          setCartQty(item.id, Math.max(1, Number(input.value || 1)));
+          render();
+        });
+        rows.appendChild(row);
+      });
+      const totals = cartTotals(cart);
+      document.querySelector("#subtotal").textContent = money(totals.subtotal);
+      const saveRow = document.querySelector("#save-row");
+      saveRow.hidden = totals.saved === 0;
+      document.querySelector("#save-amt").textContent = "− " + money(totals.saved);
+      document.querySelector("#save-name").textContent = cart.membership === "new" ? "New-member discount, 15%" : "Member discount, 15%";
+      document.querySelector("#total").textContent = money(totals.pay);
+      const memberLine = document.querySelector("#member-line");
+      if (cart.membership === "code") memberLine.textContent = "Membership code: " + cart.code;
+      else if (cart.membership === "new") memberLine.textContent = "New member";
+      else memberLine.textContent = "";
+    }
+
+    checkout.addEventListener("submit", event => {
+      event.preventDefault();
+      const cart = loadCart();
+      const totals = cartTotals(cart);
+      const names = cart.items.map(item => PRODUCTS[item.id].name + " × " + item.qty).join(", ");
+      document.querySelector("#thanks-copy").textContent =
+        checkout.name.value.trim() + ", we have your order: " + names + ". To pay: " + money(totals.pay) + ". We will confirm from Hong Kong.";
+      saveCart({ items: [], membership: "none", code: "" });
+      full.hidden = true;
+      empty.hidden = true;
+      document.querySelector("#thanks").hidden = false;
+    });
+
+    render();
+  </script>
+</body>
+</html>

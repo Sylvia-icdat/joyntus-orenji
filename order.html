@@ -22,67 +22,60 @@
         <a href="product.html">Product</a>
         <a href="membership.html">Membership</a>
         <a href="join.html">Join us</a>
+        <a href="cart.html" id="cart-link">Cart</a>
       </nav>
       <div class="hero story">
         <h1>Order</h1>
         <p class="member-lead">Adults 18 and over.</p>
-        <form id="order">
-          <fieldset class="plans">
-            <legend class="kicker">Price</legend>
-            <label class="plan">
-              <input type="radio" name="plan" value="once" checked>
-              <span>
-                <strong>One bottle</strong>
-                <small>Shelf price</small>
-              </span>
-              <em>HK$400</em>
-            </label>
-            <label class="plan">
-              <input type="radio" name="plan" value="member">
-              <span>
-                <strong>Join membership</strong>
-                <small>15% off</small>
-              </span>
-              <em>HK$340</em>
-            </label>
-            <label class="plan">
-              <input type="radio" name="plan" value="longer">
-              <span>
-                <strong>Member, longer plan</strong>
-                <small>15% off. Free delivery.</small>
-              </span>
-              <em>HK$340</em>
-            </label>
-          </fieldset>
-          <fieldset class="cadence" id="cadence" hidden>
-            <legend class="kicker">Delivery</legend>
-            <label>
-              <input type="radio" name="every" value="3 months" checked>
-              <span><strong>Every 3 months</strong></span>
-            </label>
-            <label>
-              <input type="radio" name="every" value="once a year">
-              <span><strong>Once a year</strong></span>
-            </label>
-          </fieldset>
-          <div class="bill" aria-live="polite">
-            <p><span id="line-name">One bottle</span><span id="line-price">HK$400</span></p>
-            <p class="save" id="line-save" hidden><span id="save-name">Membership, 15%</span><span id="save-amt">− HK$60</span></p>
-            <p id="line-ship" hidden><span>Delivery</span><span id="ship-amt">Free</span></p>
-            <p class="total"><strong>To pay</strong><strong id="total">HK$400</strong></p>
-          </div>
-          <div class="order-fields">
-            <label><span>Name</span><input type="text" name="name" required autocomplete="name"></label>
-            <label><span>Phone or email</span><input type="text" name="contact" required autocomplete="email"></label>
-          </div>
-          <label class="age"><input type="checkbox" name="age" required> I am 18 or over.</label>
-          <button class="buy" type="submit">Place order</button>
-          <p class="order-note">Food supplement, not a medicine.</p>
-        </form>
-        <div class="thanks" id="thanks" hidden>
-          <h2>Thank you.</h2>
-          <p id="thanks-copy"></p>
+        <div class="shop-list">
+          <article class="product">
+            <div>
+              <strong>One bottle</strong>
+              <small>HK$400</small>
+            </div>
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label="Fewer bottles">−</button>
+              <input type="number" min="1" value="1" aria-label="Bottle quantity">
+              <button type="button" data-step="1" aria-label="More bottles">+</button>
+            </div>
+            <button class="buy" type="button" data-add="bottle">Add to cart</button>
+          </article>
+          <article class="product">
+            <div>
+              <strong>Family pack</strong>
+              <small>2 bottles · HK$800</small>
+            </div>
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label="Fewer family packs">−</button>
+              <input type="number" min="1" value="1" aria-label="Family pack quantity">
+              <button type="button" data-step="1" aria-label="More family packs">+</button>
+            </div>
+            <button class="buy" type="button" data-add="family">Add to cart</button>
+          </article>
         </div>
+        <form id="member-form">
+          <fieldset class="plans">
+            <legend class="kicker">Membership</legend>
+            <label class="plan">
+              <input type="radio" name="member" value="yes">
+              <span><strong>Yes</strong><small>I have a membership code</small></span>
+            </label>
+            <label class="plan">
+              <input type="radio" name="member" value="no" checked>
+              <span><strong>No</strong></span>
+            </label>
+          </fieldset>
+          <div class="order-fields" id="code-box" hidden>
+            <label><span>Membership code</span><input id="code" type="text" autocomplete="off"></label>
+          </div>
+          <div id="join-box">
+            <p class="order-note">Not a member yet? Register and take the new-member discount now.</p>
+            <p class="order-note"><a class="details-link" href="membership.html">Benefit details</a></p>
+            <label class="age"><input id="register" type="checkbox"> Register. 15% off this order.</label>
+          </div>
+          <p class="order-msg" id="order-msg" hidden>Enter your membership code.</p>
+        </form>
+        <p class="ask-line">Questions? WhatsApp: <a href="https://wa.me/12345678">12345678</a></p>
       </div>
     </main>
   </div>
@@ -101,47 +94,51 @@
       <p class="foot-copy">© 2026 Joyntus</p>
     </div>
   </footer>
+  <script src="js/cart.js"></script>
   <script>
-    const form = document.querySelector("#order");
-    const cadence = document.querySelector("#cadence");
-    const plans = {
-      once: { name: "One bottle", price: 400, save: 0, ship: false },
-      member: { name: "Join membership", price: 340, save: 60, ship: false },
-      longer: { name: "Member, longer plan", price: 340, save: 60, ship: true }
-    };
-    const money = n => "HK$" + n;
-    function selected() {
-      return plans[form.plan.value];
+    const form = document.querySelector("#member-form");
+    const codeBox = document.querySelector("#code-box");
+    const joinBox = document.querySelector("#join-box");
+    const msg = document.querySelector("#order-msg");
+
+    function syncMember() {
+      const yes = form.member.value === "yes";
+      codeBox.hidden = !yes;
+      joinBox.hidden = yes;
+      msg.hidden = true;
     }
-    function render() {
-      const plan = selected();
-      cadence.hidden = !plan.ship;
-      document.querySelector("#line-name").textContent = plan.name;
-      document.querySelector("#line-price").textContent = money(400);
-      const save = document.querySelector("#line-save");
-      save.hidden = plan.save === 0;
-      document.querySelector("#save-name").textContent = "Membership, 15%";
-      document.querySelector("#save-amt").textContent = "− HK$" + plan.save;
-      const ship = document.querySelector("#line-ship");
-      ship.hidden = !plan.ship;
-      if (plan.ship) {
-        const every = form.every.value;
-        document.querySelector("#ship-amt").textContent = "Free, " + every;
-      }
-      document.querySelector("#total").textContent = money(plan.price);
-    }
-    form.addEventListener("change", render);
-    form.addEventListener("submit", event => {
-      event.preventDefault();
-      const plan = selected();
-      const every = plan.ship ? ", delivery " + form.every.value : "";
-      document.querySelector("#thanks-copy").textContent =
-        form.name.value.trim() + ", we have your order for " + plan.name.toLowerCase() +
-        every + ". To pay: " + money(plan.price) + ". We will confirm from Hong Kong.";
-      form.hidden = true;
-      document.querySelector("#thanks").hidden = false;
+
+    document.querySelectorAll(".qty").forEach(box => {
+      const input = box.querySelector("input");
+      box.addEventListener("click", event => {
+        if (!event.target.dataset.step) return;
+        const next = Number(input.value || 1) + Number(event.target.dataset.step);
+        input.value = Math.max(1, next);
+      });
     });
-    render();
+
+    document.querySelectorAll("[data-add]").forEach(button => {
+      button.addEventListener("click", () => {
+        const qty = Math.max(1, Number(button.closest(".product").querySelector("input").value || 1));
+        let membership = "none";
+        let code = "";
+        if (form.member.value === "yes") {
+          code = document.querySelector("#code").value.trim();
+          if (!code) {
+            msg.hidden = false;
+            return;
+          }
+          membership = "code";
+        } else if (document.querySelector("#register").checked) {
+          membership = "new";
+        }
+        addToCart(button.dataset.add, qty, membership, code);
+        location.href = "cart.html";
+      });
+    });
+
+    form.addEventListener("change", syncMember);
+    syncMember();
   </script>
 </body>
 </html>
