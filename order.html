@@ -47,6 +47,26 @@
             <p><span id="points-earn">Points on this order</span><span id="points-amt">0</span></p>
             <p class="total"><strong>To pay</strong><strong id="total">HK$0</strong></p>
           </div>
+          <fieldset class="plans" id="member-ask">
+            <legend class="kicker">Member</legend>
+            <label class="plan">
+              <input type="radio" name="member" value="yes">
+              <span><strong>Yes</strong><small>Log in to use a coupon</small></span>
+            </label>
+            <label class="plan">
+              <input type="radio" name="member" value="no" checked>
+              <span><strong>No</strong></span>
+            </label>
+          </fieldset>
+          <form id="member-login" class="order-fields" hidden>
+            <label><span>Email</span><input type="email" name="email" required></label>
+            <label><span>Password</span><input type="password" name="password" required></label>
+            <button class="buy" type="submit">Login</button>
+          </form>
+          <p class="order-note" id="member-msg"></p>
+          <p class="order-note" id="register-hint" hidden>New here? <a class="details-link" href="membership.html">Register</a></p>
+          <p class="order-note" id="guest-note">Coupons are for members. <a class="details-link" href="membership.html">Register</a></p>
+          <div id="member-perks" hidden>
           <fieldset class="plans" id="coupon-box">
             <legend class="kicker">Coupon</legend>
             <div id="coupon-list"></div>
@@ -56,6 +76,7 @@
             <p class="order-note" id="points-line"></p>
             <div class="redeem" id="redeem-list"></div>
           </fieldset>
+          </div>
           <form id="checkout">
             <div class="order-fields">
               <label><span>Name</span><input type="text" name="name" required autocomplete="name"></label>
@@ -83,8 +104,8 @@
         <a href="join.html">Join us</a>
       </nav>
       <p class="foot-note">Joyntus is based in Hong Kong. We make nutritional support for adults who want to keep moving.</p>
-      <p class="foot-meta">Phone: &nbsp; Email: &nbsp; WhatsApp:</p>
-      <p class="foot-meta">Instagram: &nbsp; Facebook:</p>
+      <p class="foot-meta">Phone: <a href="tel:12345678">12345678</a> &nbsp; Email: <a href="mailto:joyntus.behm@gmail.com">joyntus.behm@gmail.com</a> &nbsp; WhatsApp: <a href="https://wa.me/12345678">12345678</a></p>
+      <p class="foot-meta">Instagram: <a href="https://www.instagram.com/joyntus.behm">joyntus.behm</a> &nbsp; Facebook: <a href="https://www.facebook.com/joyntus.behm">joyntus.behm</a></p>
       <p class="foot-copy">© 2026 Joyntus</p>
     </div>
   </footer>
@@ -110,8 +131,51 @@
     });
     qtyInput.addEventListener("change", () => remember(Number(qtyInput.value || 1)));
 
-    function render() {
+    function currentMember() {
+      try { return JSON.parse(localStorage.getItem("joyntus-session") || "null"); }
+      catch (error) { return null; }
+    }
+
+    function memberOn() {
+      const chosen = document.querySelector('input[name="member"]:checked');
+      return !!(chosen && chosen.value === "yes" && currentMember());
+    }
+
+    function memberCart() {
       const cart = loadCart();
+      return memberOn() ? cart : Object.assign({}, cart, { couponId: "" });
+    }
+
+    function syncMember() {
+      const yes = document.querySelector('input[name="member"]:checked').value === "yes";
+      const member = currentMember();
+      const on = yes && !!member;
+      document.querySelector("#member-login").hidden = !yes || !!member;
+      document.querySelector("#register-hint").hidden = !yes || !!member;
+      document.querySelector("#guest-note").hidden = yes;
+      document.querySelector("#member-perks").hidden = !on;
+      document.querySelector("#member-msg").textContent = on ? "Hello, " + member.name + "." : "";
+      if (!on) chooseCoupon("");
+      render();
+    }
+
+    document.querySelector("#member-ask").addEventListener("change", syncMember);
+    document.querySelector("#member-login").addEventListener("submit", event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const email = form.email.value.trim().toLowerCase();
+      const members = JSON.parse(localStorage.getItem("joyntus-members") || "[]");
+      const member = members.find(item => item.email === email && item.password === form.password.value);
+      if (!member) {
+        document.querySelector("#member-msg").textContent = "Email or password does not match.";
+        return;
+      }
+      localStorage.setItem("joyntus-session", JSON.stringify(member));
+      syncMember();
+    });
+
+    function render() {
+      const cart = memberCart();
       const wallet = loadWallet();
       const totals = cartTotals(cart, wallet);
       document.querySelector("#subtotal").textContent = money(totals.subtotal);
@@ -156,7 +220,7 @@
 
     checkout.addEventListener("submit", event => {
       event.preventDefault();
-      const cart = loadCart();
+      const cart = memberCart();
       const wallet = loadWallet();
       const totals = cartTotals(cart, wallet);
       const names = cart.items.map(item => PRODUCTS[item.id].name + " × " + item.qty).join(", ");
@@ -169,6 +233,8 @@
 
     const saved = loadCart().items.find(item => item.id === "bottle");
     remember(saved ? saved.qty : 1);
+    if (currentMember()) document.querySelector('input[name="member"][value="yes"]').checked = true;
+    syncMember();
   </script>
 </body>
 </html>
