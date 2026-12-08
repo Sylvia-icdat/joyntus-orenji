@@ -194,6 +194,39 @@ a { color: inherit; }
 }
 .fold summary::-webkit-details-marker { display: none; }
 .fold summary span { font-family: var(--sans); font-weight: 500; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.member-lead {
+  max-width: 34rem;
+  margin: 22px 0 26px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.member-offers { display: grid; gap: 14px; max-width: 640px; }
+.offer {
+  background: #f6f1e6;
+  color: #14263a;
+  border-radius: 24px;
+  padding: 22px 26px 24px;
+}
+.offer.welcome { background: #efc07a; }
+.offer-kicker {
+  margin: 0 0 8px;
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #6d5428;
+}
+.offer h2 {
+  margin: 0 0 8px;
+  font-size: clamp(26px, 3vw, 34px);
+  color: #14263a;
+}
+.story .offer p {
+  margin: 0;
+  max-width: none;
+  font-size: 16px;
+  line-height: 1.55;
+  color: #3d342c;
+}
 .panel { padding: 16px 0 6px; }
 .panel ol { margin: 0; padding-left: 1.2em; max-width: 38rem; }
 .panel li { margin: 0 0 10px; color: rgba(246, 241, 230, 0.82); }
