@@ -2,8 +2,7 @@ const CART_KEY = "joyntus-cart";
 const WALLET_KEY = "joyntus-wallet";
 const DELIVERY_FEE = 40;
 const PRODUCTS = {
-  bottle: { name: "One bottle", unit: 400 },
-  family: { name: "Family pack", unit: 800 }
+  bottle: { name: "One bottle", unit: 400 }
 };
 const REDEEMS = [
   { kind: "ship", points: 200, label: "Free delivery", amount: DELIVERY_FEE },
@@ -14,7 +13,10 @@ const REDEEMS = [
 function loadCart() {
   try {
     const data = JSON.parse(localStorage.getItem(CART_KEY));
-    if (data && Array.isArray(data.items)) return data;
+    if (data && Array.isArray(data.items)) {
+      data.items = data.items.filter(item => PRODUCTS[item.id]);
+      return data;
+    }
   } catch (error) {}
   return { items: [], couponId: "" };
 }

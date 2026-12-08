@@ -2,12 +2,78 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="refresh" content="0; url=product.html">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Order | Joyntus</title>
-  <link rel="canonical" href="product.html">
-  <script>location.replace("product.html");</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
+  <link rel="icon" href="img/logo.png">
 </head>
 <body>
-  <p><a href="product.html">Product</a></p>
+  <div class="page">
+    <aside class="mark">
+      <a href="index.html"><img src="img/logo.png" alt=""><span>Joyntus</span></a>
+    </aside>
+    <main class="copy">
+      <nav class="nav" aria-label="Primary">
+        <a href="index.html">Home</a>
+        <a href="about.html">About us</a>
+        <a href="product.html">Product</a>
+        <a href="membership.html">Membership</a>
+        <a href="join.html">Join us</a>
+        <a href="cart.html" id="cart-link">Cart</a>
+      </nav>
+      <div class="hero story">
+        <h1>Order</h1>
+        <p class="member-lead">Adults 18 and over. One bottle, HK$400.</p>
+        <div class="shop-list">
+          <article class="product">
+            <div>
+              <strong>One bottle</strong>
+              <small>HK$400</small>
+            </div>
+            <div class="qty">
+              <button type="button" data-step="-1" aria-label="Fewer bottles">−</button>
+              <input type="number" min="1" value="1" aria-label="Bottle quantity">
+              <button type="button" data-step="1" aria-label="More bottles">+</button>
+            </div>
+            <button class="buy" type="button" data-add="bottle">Add to cart</button>
+          </article>
+        </div>
+        <p class="ask-line">Questions? WhatsApp: <a href="https://wa.me/12345678">12345678</a></p>
+      </div>
+    </main>
+  </div>
+  <footer class="contact">
+    <div class="contact-inner">
+      <nav class="foot-nav" aria-label="Footer">
+        <a href="index.html">Home</a>
+        <a href="about.html">About us</a>
+        <a href="product.html">Product</a>
+        <a href="membership.html">Membership</a>
+        <a href="join.html">Join us</a>
+      </nav>
+      <p class="foot-note">Joyntus is based in Hong Kong. We make nutritional support for adults who want to keep moving.</p>
+      <p class="foot-meta">Phone: &nbsp; Email: &nbsp; WhatsApp:</p>
+      <p class="foot-meta">Instagram: &nbsp; Facebook:</p>
+      <p class="foot-copy">© 2026 Joyntus</p>
+    </div>
+  </footer>
+  <script src="js/cart.js"></script>
+  <script>
+    document.querySelectorAll(".qty").forEach(box => {
+      const input = box.querySelector("input");
+      box.addEventListener("click", event => {
+        if (!event.target.dataset.step) return;
+        input.value = Math.max(1, Number(input.value || 1) + Number(event.target.dataset.step));
+      });
+    });
+    document.querySelector("[data-add]").addEventListener("click", () => {
+      const qty = Math.max(1, Number(document.querySelector(".qty input").value || 1));
+      addToCart("bottle", qty);
+      location.href = "cart.html";
+    });
+  </script>
 </body>
 </html>
